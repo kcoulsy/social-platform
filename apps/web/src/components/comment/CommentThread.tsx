@@ -45,7 +45,7 @@ export function CommentThread({ postId, nicheSlug, locked }: Props) {
   const { data, isLoading } = useQuery({
     queryKey: qk.comments(postId, sort),
     queryFn: () =>
-      api<PageMeta<Comment>>(`/api/posts/${postId}/comments?sort=${sort}&limit=200`),
+      api<PageMeta<Comment>>(`/api/posts/${postId}/comments?sort=${sort}&limit=50`),
   });
 
   const tree = data ? buildTree(data.items) : [];

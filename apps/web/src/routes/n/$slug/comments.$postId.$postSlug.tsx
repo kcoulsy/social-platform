@@ -138,10 +138,10 @@ function PostDetailComponent() {
               <div className="mt-2">
                 {largeMedia ? (
                   <img
-                    src={largeMedia.url ?? ""}
+                    src={largeMedia.url ?? largeMedia.path}
                     srcSet={
-                      thumbMedia && largeMedia
-                        ? `${thumbMedia.url} ${thumbMedia.width}w, ${largeMedia.url} ${largeMedia.width}w`
+                      thumbMedia
+                        ? `${thumbMedia.url ?? thumbMedia.path} ${thumbMedia.width}w, ${largeMedia.url ?? largeMedia.path} ${largeMedia.width}w`
                         : undefined
                     }
                     sizes="(max-width: 768px) 100vw, 800px"
@@ -152,7 +152,7 @@ function PostDetailComponent() {
                   />
                 ) : thumbMedia ? (
                   <img
-                    src={thumbMedia.url ?? ""}
+                    src={thumbMedia.url ?? thumbMedia.path}
                     alt={post.title}
                     className="max-h-[600px] w-full rounded object-contain"
                   />

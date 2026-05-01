@@ -4,6 +4,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { ForbiddenError, NotFoundError } from "../lib/errors";
+import { storage } from "../services/storage";
 import { newId, postSlugFromTitle } from "../lib/ids";
 import { rateLimit } from "../middleware/rate-limit";
 import { requireActiveUser } from "../middleware/require-active-user";
@@ -161,7 +162,10 @@ app.get("/:id", async (c) => {
     },
   });
   if (!row || row.status === "deleted") throw new NotFoundError("Post not found");
-  return c.json(row);
+  return c.json({
+    ...row,
+    media: row.media.map((m) => ({ ...m, url: storage.urlFor(m.path) })),
+  });
 });
 
 // ── Update post (author only) ─────────────────────────────────────────────────
