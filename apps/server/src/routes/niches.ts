@@ -152,6 +152,19 @@ app.patch("/:slug", requireAuth, requireActiveUser, async (c) => {
   return c.json(updated[0]);
 });
 
+// ── Delete niche (admin only, soft delete) ────────────────────────────────────
+app.delete("/:slug", requireAuth, requireActiveUser, async (c) => {
+  const user = c.get("user");
+  if (!isSiteAdmin(user)) throw new ForbiddenError();
+
+  const slug = c.req.param("slug");
+  const row = await db.query.niche.findFirst({ where: eq(niche.slug, slug) });
+  if (!row) throw new NotFoundError("Niche not found");
+
+  await db.update(niche).set({ deletedAt: new Date() }).where(eq(niche.id, row.id));
+  return c.json({ deleted: true });
+});
+
 // ── Join niche ────────────────────────────────────────────────────────────────
 app.post("/:slug/join", requireAuth, requireActiveUser, async (c) => {
   const slug = c.req.param("slug");
