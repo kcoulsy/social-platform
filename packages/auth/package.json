@@ -14,6 +14,8 @@
     "@social-platform/db": "workspace:*",
     "@social-platform/env": "workspace:*",
     "better-auth": "catalog:",
+    "drizzle-orm": "^0.45.1",
+    "nanoid": "^5.1.11",
     "dotenv": "catalog:",
     "zod": "catalog:"
   },
