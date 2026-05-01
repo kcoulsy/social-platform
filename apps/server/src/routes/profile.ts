@@ -54,7 +54,11 @@ export const profileRoutes = new Hono()
       ))
       .orderBy(sql`${post.createdAt} DESC`)
       .limit(limit).offset((page - 1) * limit);
-    return c.json(buildPageMeta(rows, { page, limit }));
+    const items = rows.map(({ nicheId, nicheSlug, nicheName, ...r }) => ({
+      ...r,
+      niche: { id: nicheId, slug: nicheSlug, name: nicheName },
+    }));
+    return c.json(buildPageMeta(items, { page, limit }));
   })
 
   .patch("/me", requireAuth, requireActiveUser, async (c) => {
