@@ -1,0 +1,24 @@
+{
+  "name": "@social-platform/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@social-platform/db": "workspace:*",
+    "@social-platform/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@social-platform/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
