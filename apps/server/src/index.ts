@@ -7,6 +7,7 @@ import mime from "mime-types";
 import { errorHandler } from "./middleware/error-handler";
 import { originCheck } from "./middleware/origin-check";
 import { nicheRoutes } from "./routes/niches";
+import { postRoutes } from "./routes/posts";
 import { storage } from "./services/storage";
 
 const app = new Hono();
@@ -49,6 +50,7 @@ if (env.STORAGE_DRIVER === "local") {
 }
 
 app.route("/api/niches", nicheRoutes);
+app.route("/api/posts", postRoutes);
 
 app.get("/", (c) => c.text("OK"));
 
