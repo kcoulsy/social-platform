@@ -1,22 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
 import { qk } from "@/lib/queries";
 import type { FeedPost, PageMeta } from "@/lib/types";
 import { EmptyState } from "../empty-state";
 import { PostCard, PostCardSkeleton } from "./PostCard";
-import { SortTabs } from "./SortTabs";
+import { type FeedView, SortTabs } from "./SortTabs";
 
 interface Props {
   nicheSlug?: string;
 }
 
+const VIEW_STORAGE_KEY = "feed-view";
+
 export function FeedList({ nicheSlug }: Props) {
   const [sort, setSort] = useState<"new" | "top">("new");
   const [range, setRange] = useState<"day" | "week" | "month" | "all">("all");
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<FeedView>("list");
+
+  useEffect(() => {
+    const stored = localStorage.getItem(VIEW_STORAGE_KEY);
+    if (stored === "list" || stored === "card") setView(stored);
+  }, []);
+
+  const handleView = (v: FeedView) => {
+    setView(v);
+    localStorage.setItem(VIEW_STORAGE_KEY, v);
+  };
 
   const key = nicheSlug
     ? qk.nicheFeed(nicheSlug, sort, range, page)
@@ -42,7 +55,14 @@ export function FeedList({ nicheSlug }: Props) {
 
   return (
     <div>
-      <SortTabs sort={sort} range={range} onSort={handleSort} onRange={handleRange} />
+      <SortTabs
+        sort={sort}
+        range={range}
+        view={view}
+        onSort={handleSort}
+        onRange={handleRange}
+        onView={handleView}
+      />
 
       {isLoading && (
         <div className="mt-3 space-y-1.5">
@@ -72,7 +92,7 @@ export function FeedList({ nicheSlug }: Props) {
           ) : (
             <div className="mt-3 space-y-1.5">
               {data.items.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <PostCard key={post.id} post={post} variant={view} />
               ))}
             </div>
           )}
