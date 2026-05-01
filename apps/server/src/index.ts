@@ -9,6 +9,7 @@ import { originCheck } from "./middleware/origin-check";
 import { feedRoutes, nicheFeedRoutes } from "./routes/feed";
 import { nicheRoutes } from "./routes/niches";
 import { postRoutes } from "./routes/posts";
+import { voteRoutes } from "./routes/vote";
 import { storage } from "./services/storage";
 
 const app = new Hono();
@@ -54,6 +55,7 @@ app.route("/api/feed", feedRoutes);
 app.route("/api/n", nicheFeedRoutes);
 app.route("/api/niches", nicheRoutes);
 app.route("/api/posts", postRoutes);
+app.route("/api/vote", voteRoutes);
 
 app.get("/", (c) => c.text("OK"));
 
