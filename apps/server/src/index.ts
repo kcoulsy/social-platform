@@ -14,6 +14,7 @@ import { nicheRoutes } from "./routes/niches";
 import { postRoutes } from "./routes/posts";
 import { reportRoutes } from "./routes/report";
 import { profileRoutes } from "./routes/profile";
+import { uploadRoutes } from "./routes/upload";
 import { voteRoutes } from "./routes/vote";
 import { storage } from "./services/storage";
 
@@ -65,6 +66,7 @@ app.route("/api/niches", nicheRoutes);
 app.route("/api/posts", postRoutes);
 app.route("/api/reports", reportRoutes);
 app.route("/api", profileRoutes);
+app.route("/api/upload", uploadRoutes);
 app.route("/api/vote", voteRoutes);
 
 app.get("/", (c) => c.text("OK"));

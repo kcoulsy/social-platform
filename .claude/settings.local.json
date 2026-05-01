@@ -9,7 +9,9 @@
       "Bash(pnpm install *)",
       "Bash(pnpm *)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\krist\\\\Projects\\\\social-platform\" -Recurse -Directory)",
-      "Bash(Select-Object -ExpandProperty FullName)"
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\krist\\\\Projects\\\\video-site\" -Force)",
+      "Bash(Select-Object Name)"
     ]
   }
 }
