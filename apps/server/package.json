@@ -15,6 +15,8 @@
     "@social-platform/auth": "workspace:*",
     "@social-platform/db": "workspace:*",
     "@social-platform/env": "workspace:*",
+    "@social-platform/storage": "workspace:*",
+    "drizzle-orm": "^0.45.1",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "hono": "^4.8.2",
