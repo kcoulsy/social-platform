@@ -100,8 +100,12 @@ export function MediaUploader({ kind, onUpload, onClear }: Props) {
       />
 
       {preview ? (
-        <div className="relative">
-          <img src={preview} alt="preview" className="max-h-48 rounded object-contain" />
+        <div className="relative inline-block">
+          <img
+            src={preview}
+            alt="preview"
+            className="max-h-48 rounded-md bg-secondary object-contain ring-1 ring-foreground/10"
+          />
           <button
             type="button"
             onClick={() => {
@@ -109,7 +113,7 @@ export function MediaUploader({ kind, onUpload, onClear }: Props) {
               onClear();
               if (inputRef.current) inputRef.current.value = "";
             }}
-            className="absolute right-1 top-1 rounded bg-background/80 px-2 py-0.5 text-xs"
+            className="absolute right-1 top-1 rounded bg-background/80 px-2 py-0.5 text-[11px] text-foreground ring-1 ring-foreground/10 backdrop-blur-sm transition-colors hover:bg-destructive/20 hover:text-destructive"
           >
             Remove
           </button>
@@ -119,13 +123,13 @@ export function MediaUploader({ kind, onUpload, onClear }: Props) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex h-24 w-full items-center justify-center rounded-md border-2 border-dashed text-sm text-muted-foreground hover:border-border"
+          className="flex h-24 w-full items-center justify-center rounded-md bg-card/30 text-xs text-muted-foreground ring-1 ring-dashed ring-foreground/15 transition-colors hover:bg-card/60 hover:text-foreground hover:ring-foreground/30 disabled:opacity-50"
         >
           {uploading ? "Uploading…" : `Click to upload ${kind}`}
         </button>
       )}
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-[11px] text-destructive">{error}</p>}
     </div>
   );
 }

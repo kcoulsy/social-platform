@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { Button } from "@social-platform/ui/components/button";
 import { Input } from "@social-platform/ui/components/input";
-import { Label } from "@social-platform/ui/components/label";
 import { api } from "@/lib/api";
 import { MediaUploader } from "./MediaUploader";
 
@@ -26,12 +25,21 @@ export function PostComposer({ nicheSlug }: Props) {
     mutationFn: () => {
       const payload: Record<string, unknown> = { type: tab, nicheSlug, title };
       if (tab === "text") payload.body = body;
-      if (tab === "image" && media) { payload.body = body || undefined; payload.media = media; }
-      if (tab === "video" && media) { payload.body = body || undefined; payload.media = media; }
-      return api<{ id: string; slug: string }>("/api/posts", { method: "POST", json: payload });
+      if (tab === "image" && media) {
+        payload.body = body || undefined;
+        payload.media = media;
+      }
+      if (tab === "video" && media) {
+        payload.body = body || undefined;
+        payload.media = media;
+      }
+      return api<{ id: string; slug: string }>("/api/posts", {
+        method: "POST",
+        json: payload,
+      });
     },
     onSuccess: (data) => {
-      toast.success("Post created!");
+      toast.success("Post created");
       navigate({ to: `/n/${nicheSlug}/comments/${data.id}/${data.slug}` });
     },
     onError: (e) => toast.error(e.message),
@@ -42,33 +50,48 @@ export function PostComposer({ nicheSlug }: Props) {
     (tab === "text" ? body.trim().length > 0 : media !== null);
 
   return (
-    <div className="space-y-4 rounded-lg border bg-card p-4">
-      <h2 className="font-semibold">New post in n/{nicheSlug}</h2>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          New post
+        </h1>
+        <p className="mt-1 font-mono text-xs text-muted-foreground">
+          posting to n/{nicheSlug}
+        </p>
+      </div>
 
-      <div className="flex rounded-md border text-sm">
+      <div className="flex border-b border-border/50">
         {(["text", "image", "video"] as const).map((t) => (
           <button
             key={t}
             type="button"
-            onClick={() => { setTab(t); setMedia(null); }}
-            className={`flex-1 py-2 capitalize first:rounded-l-md last:rounded-r-md ${
-              tab === t
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted"
+            onClick={() => {
+              setTab(t);
+              setMedia(null);
+            }}
+            className={`relative flex-1 px-3 py-2 text-xs font-medium capitalize transition-colors ${
+              tab === t ? "text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t}
+            {tab === t && (
+              <span
+                aria-hidden
+                className="absolute inset-x-0 -bottom-px h-px bg-primary shadow-[0_0_8px_var(--primary)]"
+              />
+            )}
           </button>
         ))}
       </div>
 
-      <div className="space-y-1">
-        <Label htmlFor="title">Title</Label>
+      <div className="space-y-1.5">
+        <label className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          Title
+        </label>
         <Input
-          id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Post title"
+          placeholder="Say something interesting…"
           maxLength={200}
         />
       </div>
@@ -81,16 +104,17 @@ export function PostComposer({ nicheSlug }: Props) {
         />
       )}
 
-      <div className="space-y-1">
-        <Label htmlFor="body">{tab === "text" ? "Body" : "Caption (optional)"}</Label>
+      <div className="space-y-1.5">
+        <label className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          {tab === "text" ? "Body" : "Caption (optional)"}
+        </label>
         <textarea
-          id="body"
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder={tab === "text" ? "Write something…" : "Optional caption…"}
-          rows={tab === "text" ? 6 : 2}
+          placeholder={tab === "text" ? "Markdown supported." : "Optional caption…"}
+          rows={tab === "text" ? 8 : 2}
           maxLength={tab === "text" ? 40000 : 2000}
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
         />
       </div>
 
@@ -99,7 +123,7 @@ export function PostComposer({ nicheSlug }: Props) {
         disabled={!canSubmit || mut.isPending}
         className="w-full"
       >
-        {mut.isPending ? "Submitting…" : "Submit Post"}
+        {mut.isPending ? "Submitting…" : "Submit post"}
       </Button>
     </div>
   );

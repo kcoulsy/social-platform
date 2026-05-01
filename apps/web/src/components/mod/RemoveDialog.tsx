@@ -12,15 +12,15 @@ export function RemoveDialog({ onConfirm, onCancel, pending, label = "Remove" }:
   const [reason, setReason] = useState("");
 
   return (
-    <div className="space-y-3 rounded-lg border bg-card p-4 shadow-lg">
-      <h3 className="font-semibold">{label}</h3>
+    <div className="space-y-3 rounded-md bg-card p-4 shadow-xl ring-1 ring-foreground/15">
+      <h3 className="text-sm font-medium text-foreground">{label}</h3>
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         placeholder="Reason (optional)"
         rows={2}
         maxLength={500}
-        className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+        className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
       />
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="sm" onClick={onCancel}>

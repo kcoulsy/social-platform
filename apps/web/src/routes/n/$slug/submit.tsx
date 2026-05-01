@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PostComposer } from "@/components/post/PostComposer";
 import { authClient } from "@/lib/auth-client";
 
@@ -12,14 +12,14 @@ function SubmitComponent() {
 
   if (!session) {
     return (
-      <div className="container mx-auto max-w-2xl px-4 py-8 text-center text-muted-foreground">
-        Sign in to create a post
+      <div className="py-16 text-center">
+        <p className="text-xs text-muted-foreground">Sign in to create a post.</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-6">
+    <div className="mx-auto max-w-2xl">
       <PostComposer nicheSlug={slug} />
     </div>
   );

@@ -120,7 +120,7 @@ app.get("/:slug", async (c) => {
     membership = m ?? null;
   }
 
-  return c.json({ ...row, membership });
+  return c.json({ ...row, viewerRole: membership?.role ?? null });
 });
 
 // ── Update niche ──────────────────────────────────────────────────────────────

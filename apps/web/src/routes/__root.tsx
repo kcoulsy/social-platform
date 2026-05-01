@@ -4,6 +4,7 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import Header from "../components/header";
+import { AppShell } from "../components/layouts/app-shell";
 
 import appCss from "../index.css?url";
 
@@ -30,6 +31,19 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         rel: "stylesheet",
         href: appCss,
       },
+      {
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,450;9..40,500;9..40,600;9..40,700&display=swap",
+      },
     ],
   }),
 
@@ -45,13 +59,15 @@ function RootDocument() {
       </head>
       <body>
         <QueryClientProvider client={queryClient}>
-          <div className="grid h-svh grid-rows-[auto_1fr] overflow-hidden">
-            <Header />
-            <div className="overflow-y-auto">
-              <Outlet />
-            </div>
-          </div>
-          <Toaster richColors />
+          <Header />
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <Toaster
+            theme="dark"
+            position="bottom-right"
+            toastOptions={{ className: "rounded-md ring-1 ring-foreground/10" }}
+          />
           <TanStackRouterDevtools position="bottom-left" />
         </QueryClientProvider>
         <Scripts />

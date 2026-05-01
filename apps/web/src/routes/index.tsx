@@ -7,8 +7,15 @@ export const Route = createFileRoute("/")({
 
 function HomeComponent() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-4">
-      <h1 className="mb-4 text-xl font-bold">Home Feed</h1>
+    <div>
+      <div className="mb-4 flex items-baseline justify-between">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          Home
+        </h1>
+        <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          your feed
+        </span>
+      </div>
       <FeedList />
     </div>
   );

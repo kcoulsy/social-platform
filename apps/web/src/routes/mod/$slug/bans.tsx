@@ -9,6 +9,9 @@ import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { qk } from "@/lib/queries";
 import { relativeTime } from "@/lib/format";
+import { SubNav } from "@/components/sub-nav";
+import { EmptyState } from "@/components/empty-state";
+import { ModHeader } from "./index";
 
 export const Route = createFileRoute("/mod/$slug/bans")({
   component: ModBansComponent,
@@ -62,30 +65,40 @@ function ModBansComponent() {
 
   if (!session) {
     return (
-      <div className="container mx-auto max-w-3xl px-4 py-8 text-center text-muted-foreground">
-        Sign in required
+      <div className="py-16 text-center">
+        <p className="text-xs text-muted-foreground">Sign in required.</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-4 space-y-4">
-      <h1 className="text-xl font-bold">Banned Users — n/{slug}</h1>
+    <div className="space-y-6">
+      <ModHeader slug={slug} />
 
-      <div className="rounded-lg border bg-card p-4 space-y-3">
-        <h2 className="font-semibold text-sm">Ban a user</h2>
-        <div className="flex gap-2">
+      <SubNav
+        tabs={[
+          { to: "/mod/$slug", label: "Overview", params: { slug }, exact: true },
+          { to: "/mod/$slug/queue", label: "Queue", params: { slug } },
+          { to: "/mod/$slug/bans", label: "Bans", params: { slug } },
+        ]}
+      />
+
+      <div className="space-y-3 rounded-md bg-card/30 p-4 ring-1 ring-foreground/5">
+        <h2 className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          Ban a user
+        </h2>
+        <div className="flex flex-wrap gap-2">
           <Input
             value={banHandle}
             onChange={(e) => setBanHandle(e.target.value)}
             placeholder="Handle"
-            className="flex-1"
+            className="min-w-[160px] flex-1"
           />
           <Input
             value={banReason}
             onChange={(e) => setBanReason(e.target.value)}
             placeholder="Reason (optional)"
-            className="flex-1"
+            className="min-w-[200px] flex-[2]"
           />
           <Button
             onClick={() => banMut.mutate()}
@@ -100,32 +113,45 @@ function ModBansComponent() {
       {isLoading && (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-14 animate-pulse bg-foreground/5" />
           ))}
         </div>
       )}
 
-      {data?.items.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">No banned users</p>
+      {data && data.items.length === 0 && !isLoading && (
+        <EmptyState title="No bans." subtitle="No one is banned from this niche." />
       )}
 
-      {data?.items.map((ban) => (
-        <div key={ban.id} className="flex items-center justify-between rounded-lg border bg-card px-4 py-3">
-          <div>
-            <p className="text-sm font-medium">u/{ban.user.handle}</p>
-            {ban.reason && <p className="text-xs text-muted-foreground">{ban.reason}</p>}
-            <p className="text-xs text-muted-foreground">Banned {relativeTime(ban.createdAt)}</p>
+      {data && data.items.length > 0 && (
+        <div className="overflow-hidden rounded-md bg-card/30 ring-1 ring-foreground/5">
+          <div className="divide-y divide-border/40">
+            {data.items.map((ban) => (
+              <div
+                key={ban.id}
+                className="flex items-center justify-between gap-3 px-3 py-3"
+              >
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-foreground">u/{ban.user.handle}</p>
+                {ban.reason && (
+                  <p className="text-[11px] text-muted-foreground">{ban.reason}</p>
+                )}
+                <p className="text-[11px] text-muted-foreground/70">
+                  Banned {relativeTime(ban.createdAt)}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => unbanMut.mutate(ban.user.id)}
+                disabled={unbanMut.isPending}
+              >
+                Unban
+              </Button>
+            </div>
+            ))}
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => unbanMut.mutate(ban.user.id)}
-            disabled={unbanMut.isPending}
-          >
-            Unban
-          </Button>
         </div>
-      ))}
+      )}
     </div>
   );
 }

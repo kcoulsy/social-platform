@@ -38,11 +38,11 @@ export function CommentComposer({ postId, parentCommentId, onDone, placeholder }
       <textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder={placeholder ?? "Write a comment…"}
+        placeholder={placeholder ?? "What are your thoughts?"}
         rows={3}
-        className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+        className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
       />
-      <div className="flex justify-end gap-2">
+      <div className="flex items-center justify-end gap-2">
         {onDone && (
           <Button variant="ghost" size="sm" onClick={onDone}>
             Cancel

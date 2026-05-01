@@ -9,6 +9,9 @@ import { authClient } from "@/lib/auth-client";
 import { qk } from "@/lib/queries";
 import type { PageMeta } from "@/lib/types";
 import { relativeTime } from "@/lib/format";
+import { SubNav } from "@/components/sub-nav";
+import { AdminHeader } from "./index";
+import { Pager } from "./users";
 
 export const Route = createFileRoute("/admin/niches")({
   component: AdminNichesComponent,
@@ -47,56 +50,87 @@ function AdminNichesComponent() {
 
   if (!session || session.user.role !== "admin") {
     return (
-      <div className="container mx-auto max-w-3xl px-4 py-8 text-center text-muted-foreground">
-        Not authorized
+      <div className="py-16 text-center">
+        <p className="text-xs text-muted-foreground">Not authorized.</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-4 space-y-4">
-      <h1 className="text-xl font-bold">Niche Management</h1>
+    <div className="space-y-6">
+      <AdminHeader />
+      <SubNav
+        tabs={[
+          { to: "/admin", label: "Overview", exact: true },
+          { to: "/admin/users", label: "Users" },
+          { to: "/admin/niches", label: "Niches" },
+          { to: "/admin/audit", label: "Audit" },
+        ]}
+      />
 
       {isLoading && (
-        <div className="space-y-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-muted" />
+        <div className="space-y-1">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-10 animate-pulse bg-foreground/5" />
           ))}
         </div>
       )}
 
-      {data?.items.map((n) => (
-        <div key={n.id} className="flex items-center justify-between rounded-lg border bg-card px-4 py-3">
-          <div>
-            <p className="text-sm font-medium">n/{n.slug} — {n.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {n.memberCount} members · {n.postCount} posts · Created {relativeTime(n.createdAt)}
-            </p>
-            {n.deletedAt && <p className="text-xs text-destructive">Deleted</p>}
+      {data && (
+        <div className="overflow-hidden rounded-md bg-card/30 ring-1 ring-foreground/5">
+          <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 border-b border-border/40 px-3 py-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+            <span>Niche</span>
+            <span>Members</span>
+            <span>Posts</span>
+            <span></span>
           </div>
-          {!n.deletedAt && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => deleteMut.mutate(n.id)}
-              disabled={deleteMut.isPending}
-            >
-              Delete
-            </Button>
-          )}
+          <div className="divide-y divide-border/30">
+            {data.items.map((n) => (
+              <div
+                key={n.id}
+                className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 px-3 py-2 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-foreground">
+                    n/{n.slug}{" "}
+                    <span className="text-muted-foreground">— {n.name}</span>
+                  </p>
+                  <p className="text-[11px] text-muted-foreground/70">
+                    Created {relativeTime(n.createdAt)}
+                  </p>
+                  {n.deletedAt && (
+                    <p className="text-[11px] text-destructive">Deleted</p>
+                  )}
+                </div>
+                <span className="font-mono tabular-nums text-muted-foreground">
+                  {n.memberCount.toLocaleString()}
+                </span>
+                <span className="font-mono tabular-nums text-muted-foreground">
+                  {n.postCount.toLocaleString()}
+                </span>
+                {!n.deletedAt && (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => deleteMut.mutate(n.id)}
+                    disabled={deleteMut.isPending}
+                  >
+                    Delete
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      )}
 
       {data && data.totalPages > 1 && (
-        <div className="flex justify-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
-            Previous
-          </Button>
-          <span className="py-2 text-sm">{page} / {data.totalPages}</span>
-          <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))} disabled={page === data.totalPages}>
-            Next
-          </Button>
-        </div>
+        <Pager
+          page={page}
+          total={data.totalPages}
+          onPrev={() => setPage((p) => Math.max(1, p - 1))}
+          onNext={() => setPage((p) => Math.min(data.totalPages, p + 1))}
+        />
       )}
     </div>
   );

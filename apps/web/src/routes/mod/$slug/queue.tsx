@@ -7,6 +7,9 @@ import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { qk } from "@/lib/queries";
 import { relativeTime } from "@/lib/format";
+import { SubNav } from "@/components/sub-nav";
+import { EmptyState } from "@/components/empty-state";
+import { ModHeader } from "./index";
 
 export const Route = createFileRoute("/mod/$slug/queue")({
   component: ModQueueComponent,
@@ -29,7 +32,10 @@ function ModQueueComponent() {
 
   const { data, isLoading } = useQuery({
     queryKey: qk.modQueue(slug, 1),
-    queryFn: () => api<{ items: Report[]; total: number }>(`/api/reports?nicheSlug=${slug}&status=open&limit=50`),
+    queryFn: () =>
+      api<{ items: Report[]; total: number }>(
+        `/api/reports?nicheSlug=${slug}&status=open&limit=50`,
+      ),
     enabled: !!session,
   });
 
@@ -45,61 +51,77 @@ function ModQueueComponent() {
 
   if (!session) {
     return (
-      <div className="container mx-auto max-w-3xl px-4 py-8 text-center text-muted-foreground">
-        Sign in required
+      <div className="py-16 text-center">
+        <p className="text-xs text-muted-foreground">Sign in required.</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-4 space-y-4">
-      <h1 className="text-xl font-bold">Mod Queue — n/{slug}</h1>
+    <div className="space-y-6">
+      <ModHeader slug={slug} />
+
+      <SubNav
+        tabs={[
+          { to: "/mod/$slug", label: "Overview", params: { slug }, exact: true },
+          { to: "/mod/$slug/queue", label: "Queue", params: { slug } },
+          { to: "/mod/$slug/bans", label: "Bans", params: { slug } },
+        ]}
+      />
 
       {isLoading && (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-20 animate-pulse bg-foreground/5" />
           ))}
         </div>
       )}
 
-      {data?.items.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">Queue is empty</p>
+      {data && data.items.length === 0 && !isLoading && (
+        <EmptyState title="Queue is empty." subtitle="Nothing pending review right now." />
       )}
 
-      {data?.items.map((r) => (
-        <div key={r.id} className="rounded-lg border bg-card p-4 space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-sm font-medium">
-                {r.post ? `Post: ${r.post.title}` : `Comment: ${r.comment?.body?.slice(0, 80)}…`}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Reported by u/{r.reporter.handle} · {relativeTime(r.createdAt)}
-              </p>
-              <p className="text-xs text-muted-foreground">Reason: {r.reason}</p>
+      {data && data.items.length > 0 && (
+        <div className="overflow-hidden rounded-md bg-card/30 ring-1 ring-foreground/5">
+          <div className="divide-y divide-border/40">
+            {data.items.map((r) => (
+              <div key={r.id} className="flex items-start justify-between gap-3 px-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-foreground">
+                  {r.post ? r.post.title : `“${r.comment?.body?.slice(0, 80)}…”`}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  Reported by{" "}
+                  <span className="text-foreground/80">u/{r.reporter.handle}</span> ·{" "}
+                  {relativeTime(r.createdAt)}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  <span className="text-muted-foreground/60">Reason:</span> {r.reason}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => resolveMut.mutate({ reportId: r.id, action: "dismiss" })}
+                  disabled={resolveMut.isPending}
+                >
+                  Dismiss
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => resolveMut.mutate({ reportId: r.id, action: "remove" })}
+                  disabled={resolveMut.isPending}
+                >
+                  Remove
+                </Button>
+              </div>
             </div>
-            <div className="flex gap-2 shrink-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => resolveMut.mutate({ reportId: r.id, action: "dismiss" })}
-                disabled={resolveMut.isPending}
-              >
-                Dismiss
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => resolveMut.mutate({ reportId: r.id, action: "remove" })}
-                disabled={resolveMut.isPending}
-              >
-                Remove
-              </Button>
-            </div>
+            ))}
           </div>
         </div>
-      ))}
+      )}
     </div>
   );
 }

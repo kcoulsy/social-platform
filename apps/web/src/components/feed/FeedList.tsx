@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { api } from "@/lib/api";
 import { qk } from "@/lib/queries";
 import type { FeedPost, PageMeta } from "@/lib/types";
-import { PostCard } from "./PostCard";
+import { EmptyState } from "../empty-state";
+import { PostCard, PostCardSkeleton } from "./PostCard";
 import { SortTabs } from "./SortTabs";
 
 interface Props {
@@ -39,54 +41,62 @@ export function FeedList({ nicheSlug }: Props) {
   };
 
   return (
-    <div className="space-y-3">
+    <div>
       <SortTabs sort={sort} range={range} onSort={handleSort} onRange={handleRange} />
 
       {isLoading && (
-        <div className="space-y-3">
+        <div className="mt-3 space-y-1.5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-lg border bg-muted" />
+            <PostCardSkeleton key={i} />
           ))}
         </div>
       )}
 
       {isError && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
-          Failed to load feed
+        <div className="mt-3 rounded-md bg-destructive/10 px-4 py-3 text-xs text-destructive ring-1 ring-destructive/30">
+          Failed to load feed.
         </div>
       )}
 
       {data && (
         <>
-          <div className="space-y-2">
-            {data.items.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted-foreground">No posts yet</p>
-            )}
-            {data.items.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
+          {data.items.length === 0 ? (
+            <EmptyState
+              title="Nothing here yet."
+              subtitle={
+                nicheSlug
+                  ? `Be the first to post in n/${nicheSlug}.`
+                  : "Join a community or create your own to start your feed."
+              }
+            />
+          ) : (
+            <div className="mt-3 space-y-1.5">
+              {data.items.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          )}
 
           {data.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-2">
+            <div className="mt-6 flex items-center justify-center gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded border px-3 py-1.5 text-sm disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:bg-foreground/5 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
               >
-                Previous
+                <ChevronLeft className="h-3 w-3" /> Prev
               </button>
-              <span className="text-sm text-muted-foreground">
+              <span className="px-2 font-mono text-muted-foreground">
                 {page} / {data.totalPages}
               </span>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
                 disabled={page === data.totalPages}
-                className="rounded border px-3 py-1.5 text-sm disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-muted-foreground ring-1 ring-foreground/10 transition-colors hover:bg-foreground/5 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
               >
-                Next
+                Next <ChevronRight className="h-3 w-3" />
               </button>
             </div>
           )}

@@ -4,8 +4,8 @@ import { toast } from "sonner";
 
 import { Button } from "@social-platform/ui/components/button";
 import { Input } from "@social-platform/ui/components/input";
-import { Label } from "@social-platform/ui/components/label";
 import { authClient } from "@/lib/auth-client";
+import { SubNav } from "@/components/sub-nav";
 
 export const Route = createFileRoute("/settings/account")({
   component: AccountSettingsComponent,
@@ -22,7 +22,11 @@ function AccountSettingsComponent() {
     if (!currentPassword || !newPassword) return;
     setChanging(true);
     try {
-      await authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: false });
+      await authClient.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions: false,
+      });
       toast.success("Password changed");
       setCurrentPassword("");
       setNewPassword("");
@@ -41,53 +45,88 @@ function AccountSettingsComponent() {
 
   if (!session) {
     return (
-      <div className="container mx-auto max-w-lg px-4 py-8 text-center text-muted-foreground">
-        Sign in to manage your account
+      <div className="py-16 text-center">
+        <p className="text-xs text-muted-foreground">Sign in to manage your account.</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-lg px-4 py-8 space-y-6">
-      <h1 className="text-xl font-bold">Account Settings</h1>
+    <div className="mx-auto max-w-xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings</h1>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Manage your account and security.
+        </p>
+      </div>
 
-      <div className="rounded-lg border bg-card p-6 space-y-4">
-        <h2 className="font-semibold">Change Password</h2>
-        <div className="space-y-1">
-          <Label htmlFor="current">Current Password</Label>
+      <SubNav
+        tabs={[
+          { to: "/settings/profile", label: "Profile" },
+          { to: "/settings/account", label: "Account" },
+        ]}
+      />
+
+      <section className="space-y-4">
+        <SectionTitle>Change password</SectionTitle>
+        <Field label="Current password">
           <Input
-            id="current"
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
           />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="new">New Password</Label>
+        </Field>
+        <Field label="New password">
           <Input
-            id="new"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
           />
+        </Field>
+        <div className="pt-2">
+          <Button
+            onClick={handlePasswordChange}
+            disabled={!currentPassword || !newPassword || changing}
+          >
+            {changing ? "Changing…" : "Change password"}
+          </Button>
         </div>
-        <Button
-          onClick={handlePasswordChange}
-          disabled={!currentPassword || !newPassword || changing}
-        >
-          {changing ? "Changing…" : "Change Password"}
-        </Button>
-      </div>
+      </section>
 
-      <div className="rounded-lg border bg-card p-6 space-y-4">
-        <h2 className="font-semibold">Session Management</h2>
-        <p className="text-sm text-muted-foreground">
-          Sign out of all devices, including this one.
+      <section className="space-y-3 border-t border-border/40 pt-6">
+        <SectionTitle>Session management</SectionTitle>
+        <p className="text-xs text-muted-foreground">
+          Revoke every active session, including this device.
         </p>
         <Button variant="destructive" onClick={handleSignOutEverywhere}>
-          Sign Out Everywhere
+          Sign out everywhere
         </Button>
-      </div>
+      </section>
+    </div>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+      {children}
+    </h2>
+  );
+}
+
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5 border-b border-border/30 py-3">
+      <label className="block text-[11px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </label>
+      {children}
     </div>
   );
 }

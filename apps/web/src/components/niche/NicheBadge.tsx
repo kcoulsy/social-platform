@@ -1,27 +1,28 @@
 import { Link } from "@tanstack/react-router";
 
+import { hueFromSlug } from "@/lib/niche-color";
+
 interface Props {
   slug: string;
   name: string;
-  iconUrl: string | null;
+  iconUrl?: string | null;
 }
 
-export function NicheBadge({ slug, name, iconUrl }: Props) {
+export function NicheBadge({ slug, name }: Props) {
+  const hue = hueFromSlug(slug);
   return (
     <Link
       to="/n/$slug"
       params={{ slug }}
-      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       onClick={(e) => e.stopPropagation()}
+      title={`n/${slug}`}
+      className="inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-semibold tracking-tight ring-1 ring-foreground/10 transition-opacity hover:opacity-90"
+      style={{
+        backgroundColor: `oklch(0.22 0.05 ${hue})`,
+        color: `oklch(0.85 0.12 ${hue})`,
+      }}
     >
-      {iconUrl ? (
-        <img src={iconUrl} alt={name} className="h-4 w-4 rounded-full object-cover" />
-      ) : (
-        <div className="flex h-4 w-4 items-center justify-center rounded-full bg-muted text-[10px] font-bold">
-          {name.charAt(0).toUpperCase()}
-        </div>
-      )}
-      <span className="font-medium">n/{slug}</span>
+      n/{name}
     </Link>
   );
 }

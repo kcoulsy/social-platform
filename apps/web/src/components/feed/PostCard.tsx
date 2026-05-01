@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Play } from "lucide-react";
 
 import { relativeTime } from "@/lib/format";
 import type { FeedPost } from "@/lib/types";
 import { NicheBadge } from "../niche/NicheBadge";
-import { UserAvatar } from "../user/UserAvatar";
 import { VoteButtons } from "../post/VoteButtons";
 
 interface Props {
@@ -13,25 +12,23 @@ interface Props {
 
 export function PostCard({ post }: Props) {
   const postUrl = `/n/${post.niche.slug}/comments/${post.id}/${post.slug}`;
+  const hasMedia = post.type === "image" && post.thumbnail;
+  const hasVideo = post.type === "video";
 
   return (
-    <div className="flex gap-3 rounded-lg border bg-card p-3 hover:border-border/80">
-      <VoteButtons
-        targetType="post"
-        targetId={post.id}
-        viewerVote={post.viewerVote}
-        score={post.score}
-      />
+    <article className="group relative flex gap-3 rounded-md bg-card/40 px-3 py-3 ring-1 ring-foreground/5 transition-[box-shadow,background] duration-200 hover:bg-card/70 hover:ring-foreground/15">
+      <div className="flex w-9 shrink-0 justify-center pt-0.5">
+        <VoteButtons
+          targetType="post"
+          targetId={post.id}
+          viewerVote={post.viewerVote}
+          score={post.score}
+        />
+      </div>
 
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-          <NicheBadge
-            slug={post.niche.slug}
-            name={post.niche.name}
-            iconUrl={post.niche.iconUrl}
-          />
-          <span>·</span>
-          <UserAvatar imageUrl={post.author.imageUrl} name={post.author.name} size="sm" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+          <NicheBadge slug={post.niche.slug} name={post.niche.name} />
           <Link
             to="/u/$handle"
             params={{ handle: post.author.handle }}
@@ -40,47 +37,77 @@ export function PostCard({ post }: Props) {
           >
             u/{post.author.handle}
           </Link>
-          <span>·</span>
+          <span aria-hidden className="text-foreground/20">·</span>
           <span>{relativeTime(post.createdAt)}</span>
+          {post.pinnedAt && (
+            <span className="text-primary/80">· pinned</span>
+          )}
+          {post.lockedAt && (
+            <span className="text-amber-400/80">· locked</span>
+          )}
         </div>
 
-        <Link to={postUrl}>
-          <h2 className="text-sm font-medium leading-snug hover:text-primary">
+        <Link to={postUrl} className="min-w-0">
+          <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
             {post.title}
           </h2>
         </Link>
 
-        {post.type === "image" && post.thumbnail && (
-          <Link to={postUrl} className="mt-2 block">
-            <img
-              src={post.thumbnail.url}
-              srcSet={[
-                post.thumbnail && `${post.thumbnail.url} ${post.thumbnail.width}w`,
-                post.medium && `${post.medium.url} ${post.medium.width}w`,
-                post.large && `${post.large.url} ${post.large.width}w`,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-              sizes="(max-width: 768px) 100vw, 800px"
-              width={post.thumbnail.width}
-              height={post.thumbnail.height}
-              loading="lazy"
-              alt={post.title}
-              className="max-h-80 w-full rounded object-cover"
-            />
-          </Link>
+        {post.body && post.type === "text" && (
+          <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground/90">
+            {post.body}
+          </p>
         )}
 
-        {post.type === "video" && (
-          <div className="mt-2 text-xs text-muted-foreground">[video]</div>
-        )}
-
-        <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-          <Link to={postUrl} className="flex items-center gap-1 hover:text-foreground">
-            <MessageSquare className="h-3.5 w-3.5" />
-            {post.commentCount} comments
+        <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+          <Link
+            to={postUrl}
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+          >
+            <MessageSquare className="h-3 w-3" />
+            <span>{post.commentCount}</span>
+            <span className="text-muted-foreground/60">comments</span>
           </Link>
         </div>
+      </div>
+
+      {(hasMedia || hasVideo) && (
+        <Link
+          to={postUrl}
+          className="relative hidden h-20 w-28 shrink-0 self-start overflow-hidden rounded-md bg-secondary ring-1 ring-foreground/10 sm:block"
+        >
+          {hasMedia && post.thumbnail && (
+            <img
+              src={post.thumbnail.url}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          )}
+          {hasVideo && (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-secondary to-card">
+              <Play className="h-5 w-5 fill-foreground text-foreground" />
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-primary/0 transition-colors duration-300 group-hover:bg-primary/10" />
+        </Link>
+      )}
+    </article>
+  );
+}
+
+export function PostCardSkeleton() {
+  return (
+    <div className="flex gap-3 rounded-md bg-card/40 px-3 py-3 ring-1 ring-foreground/5">
+      <div className="flex w-9 flex-col items-center gap-1.5">
+        <div className="h-4 w-4 bg-foreground/5" />
+        <div className="h-2 w-5 bg-foreground/5" />
+        <div className="h-4 w-4 bg-foreground/5" />
+      </div>
+      <div className="flex-1 space-y-2">
+        <div className="h-2 w-40 bg-foreground/5" />
+        <div className="h-3 w-3/4 bg-foreground/10" />
+        <div className="h-2 w-1/2 bg-foreground/5" />
       </div>
     </div>
   );

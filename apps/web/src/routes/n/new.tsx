@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { Button } from "@social-platform/ui/components/button";
 import { Input } from "@social-platform/ui/components/input";
-import { Label } from "@social-platform/ui/components/label";
 import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/n/new")({
@@ -26,62 +25,61 @@ function NewNicheComponent() {
         json: { slug, name, description: description || undefined, isNsfw },
       }),
     onSuccess: (data) => {
-      toast.success("Niche created!");
+      toast.success("Niche created");
       navigate({ to: "/n/$slug", params: { slug: data.slug } });
     },
     onError: (e) => toast.error(e.message),
   });
 
   return (
-    <div className="container mx-auto max-w-lg px-4 py-8">
-      <h1 className="mb-6 text-xl font-bold">Create a Niche</h1>
-      <div className="space-y-4 rounded-lg border bg-card p-6">
-        <div className="space-y-1">
-          <Label htmlFor="slug">Slug (unique identifier)</Label>
+    <div className="mx-auto max-w-xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          Create a niche
+        </h1>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Carve out a corner of the platform for whatever you're into.
+        </p>
+      </div>
+
+      <div className="space-y-4 rounded-lg bg-card/30 p-5 ring-1 ring-foreground/5">
+        <Field label="Slug" hint="3–21 chars · lowercase letters, digits, hyphens">
           <Input
-            id="slug"
             value={slug}
             onChange={(e) => setSlug(e.target.value.toLowerCase())}
-            placeholder="e.g. programming"
+            placeholder="programming"
             maxLength={21}
           />
-          <p className="text-xs text-muted-foreground">
-            3–21 characters, lowercase letters, digits, hyphens only
-          </p>
-        </div>
+        </Field>
 
-        <div className="space-y-1">
-          <Label htmlFor="name">Display Name</Label>
+        <Field label="Display name">
           <Input
-            id="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Programming"
+            placeholder="Programming"
             maxLength={50}
           />
-        </div>
+        </Field>
 
-        <div className="space-y-1">
-          <Label htmlFor="desc">Description (optional)</Label>
+        <Field label="Description" hint="Optional">
           <textarea
-            id="desc"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What is this niche about?"
             rows={3}
             maxLength={500}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
           />
-        </div>
+        </Field>
 
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 py-1 text-xs text-muted-foreground">
           <input
             type="checkbox"
             checked={isNsfw}
             onChange={(e) => setIsNsfw(e.target.checked)}
-            className="rounded"
+            className="accent-primary"
           />
-          NSFW community
+          Mark as NSFW community
         </label>
 
         <Button
@@ -89,9 +87,33 @@ function NewNicheComponent() {
           disabled={!slug || !name || mut.isPending}
           className="w-full"
         >
-          {mut.isPending ? "Creating…" : "Create Niche"}
+          {mut.isPending ? "Creating…" : "Create niche"}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between">
+        <label className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          {label}
+        </label>
+        {hint && (
+          <span className="text-[10px] text-muted-foreground/60">{hint}</span>
+        )}
+      </div>
+      {children}
     </div>
   );
 }

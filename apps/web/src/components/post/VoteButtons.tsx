@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { api } from "@/lib/api";
@@ -10,6 +11,8 @@ interface Props {
   targetId: string;
   viewerVote: -1 | 0 | 1;
   score: number;
+  size?: "sm" | "md";
+  orientation?: "vertical" | "horizontal";
 }
 
 type CachedPage = {
@@ -29,8 +32,24 @@ function patchRow(
   return { ...page, items: page.items.map((it) => (it.id === targetId ? fn(it) : it)) };
 }
 
-export function VoteButtons({ targetType, targetId, viewerVote, score }: Props) {
+export function VoteButtons({
+  targetType,
+  targetId,
+  viewerVote,
+  score,
+  size = "md",
+  orientation = "vertical",
+}: Props) {
   const qc = useQueryClient();
+  const [pulse, setPulse] = useState<-1 | 0 | 1>(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const endpoint = targetType === "post" ? "/api/vote/post" : "/api/vote/comment";
 
@@ -41,9 +60,7 @@ export function VoteButtons({ targetType, targetId, viewerVote, score }: Props) 
     onMutate: async (newValue) => {
       const snapshots = qc.getQueriesData<CachedPage>({
         predicate: (q) =>
-          ["feed", "niche-feed", "comments", "post"].includes(
-            q.queryKey[0] as string,
-          ),
+          ["feed", "niche-feed", "comments", "post"].includes(q.queryKey[0] as string),
       });
       const delta = newValue - viewerVote;
       for (const [key, data] of snapshots) {
@@ -65,29 +82,66 @@ export function VoteButtons({ targetType, targetId, viewerVote, score }: Props) 
     },
   });
 
-  const vote = (value: -1 | 0 | 1) => {
+  const vote = (value: -1 | 0 | 1, e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     const next = viewerVote === value ? 0 : value;
+    if (next !== 0) {
+      setPulse(next);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setPulse(0), 220);
+    }
     mut.mutate(next);
   };
 
+  const iconSize = size === "sm" ? "h-4 w-4" : "h-5 w-5";
+  const scoreSize = size === "sm" ? "text-[11px]" : "text-xs";
+  const pad = size === "sm" ? "p-0.5" : "p-1";
+  const wrapperClass =
+    orientation === "vertical"
+      ? "flex flex-col items-center gap-0"
+      : "flex items-center gap-1";
+
   return (
-    <div className="flex flex-col items-center gap-0.5">
+    <div className={wrapperClass}>
       <button
         type="button"
-        onClick={() => vote(1)}
-        className={`rounded p-0.5 hover:bg-muted ${viewerVote === 1 ? "text-orange-400" : "text-muted-foreground"}`}
+        onClick={(e) => vote(1, e)}
         aria-label="Upvote"
+        aria-pressed={viewerVote === 1}
+        className={`group/vote ${pad} rounded-md transition-all duration-150 hover:bg-foreground/5 ${
+          viewerVote === 1
+            ? "text-primary drop-shadow-[0_0_6px_var(--primary)]"
+            : "text-muted-foreground hover:text-foreground"
+        } ${pulse === 1 ? "scale-125" : "scale-100"}`}
       >
-        <ChevronUp className="h-5 w-5" />
+        <ChevronUp className={iconSize} strokeWidth={viewerVote === 1 ? 2.5 : 2} />
       </button>
-      <span className="text-xs font-medium tabular-nums">{formatScore(score)}</span>
+
+      <span
+        className={`${scoreSize} font-semibold tabular-nums tracking-tight ${
+          viewerVote === 1
+            ? "text-primary"
+            : viewerVote === -1
+              ? "text-sky-400"
+              : "text-foreground"
+        }`}
+      >
+        {formatScore(score)}
+      </span>
+
       <button
         type="button"
-        onClick={() => vote(-1)}
-        className={`rounded p-0.5 hover:bg-muted ${viewerVote === -1 ? "text-blue-400" : "text-muted-foreground"}`}
+        onClick={(e) => vote(-1, e)}
         aria-label="Downvote"
+        aria-pressed={viewerVote === -1}
+        className={`group/vote ${pad} rounded-md transition-all duration-150 hover:bg-foreground/5 ${
+          viewerVote === -1
+            ? "text-sky-400 drop-shadow-[0_0_6px_oklch(0.7_0.15_230)]"
+            : "text-muted-foreground hover:text-foreground"
+        } ${pulse === -1 ? "scale-125" : "scale-100"}`}
       >
-        <ChevronDown className="h-5 w-5" />
+        <ChevronDown className={iconSize} strokeWidth={viewerVote === -1 ? 2.5 : 2} />
       </button>
     </div>
   );

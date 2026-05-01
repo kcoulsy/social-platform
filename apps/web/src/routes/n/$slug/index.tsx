@@ -20,23 +20,22 @@ function NicheComponent() {
   });
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto max-w-3xl px-4 py-4">
-        <div className="h-32 animate-pulse rounded-lg bg-muted" />
-      </div>
-    );
+    return <div className="h-48 animate-pulse bg-card/40 ring-1 ring-foreground/5" />;
   }
 
   if (!niche) {
     return (
-      <div className="container mx-auto max-w-3xl px-4 py-8 text-center text-muted-foreground">
-        Niche not found
+      <div className="py-16 text-center">
+        <h2 className="text-lg font-semibold text-foreground">Niche not found.</h2>
+        <p className="mt-2 text-xs text-muted-foreground">
+          n/{slug} doesn't exist (or has been removed).
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-4 space-y-4">
+    <div className="space-y-6">
       <NicheHeader niche={niche} />
       <FeedList nicheSlug={slug} />
     </div>
