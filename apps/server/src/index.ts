@@ -6,9 +6,13 @@ import { logger } from "hono/logger";
 import mime from "mime-types";
 import { errorHandler } from "./middleware/error-handler";
 import { originCheck } from "./middleware/origin-check";
+import { adminRoutes } from "./routes/admin";
+import { commentRoutes } from "./routes/comment";
 import { feedRoutes, nicheFeedRoutes } from "./routes/feed";
+import { moderationRoutes } from "./routes/moderation";
 import { nicheRoutes } from "./routes/niches";
 import { postRoutes } from "./routes/posts";
+import { reportRoutes } from "./routes/report";
 import { voteRoutes } from "./routes/vote";
 import { storage } from "./services/storage";
 
@@ -51,10 +55,14 @@ if (env.STORAGE_DRIVER === "local") {
   });
 }
 
+app.route("/api", commentRoutes);
+app.route("/api", moderationRoutes);
+app.route("/api/admin", adminRoutes);
 app.route("/api/feed", feedRoutes);
 app.route("/api/n", nicheFeedRoutes);
 app.route("/api/niches", nicheRoutes);
 app.route("/api/posts", postRoutes);
+app.route("/api/reports", reportRoutes);
 app.route("/api/vote", voteRoutes);
 
 app.get("/", (c) => c.text("OK"));

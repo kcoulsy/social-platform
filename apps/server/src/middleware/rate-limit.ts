@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { RateLimitError } from "../lib/errors";
 
@@ -9,7 +10,7 @@ interface Bucket {
 const buckets = new Map<string, Bucket>();
 
 interface RateLimitOptions {
-  key: string;
+  key: string | ((c: Context) => string);
   limit: number;
   windowMs: number;
 }
@@ -19,7 +20,8 @@ export function rateLimit({ key, limit, windowMs }: RateLimitOptions) {
   return createMiddleware<{ Variables: { user?: { id: string } } }>(async (c, next) => {
     const user = c.get("user" as never) as { id: string } | undefined;
     const ip = c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const bucketKey = user ? `user:${user.id}:${key}` : `ip:${ip}:${key}`;
+    const resolvedKey = typeof key === "function" ? key(c) : key;
+    const bucketKey = user ? `user:${user.id}:${resolvedKey}` : `ip:${ip}:${resolvedKey}`;
 
     const now = Date.now();
     let bucket = buckets.get(bucketKey);
