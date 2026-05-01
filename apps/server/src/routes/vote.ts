@@ -3,7 +3,7 @@ import { comment, post, vote } from "@social-platform/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
-import { ForbiddenError, NotFoundError, ValidationError } from "../lib/errors";
+import { ForbiddenError, NotFoundError } from "../lib/errors";
 import { rateLimit } from "../middleware/rate-limit";
 import { requireActiveUser } from "../middleware/require-active-user";
 import { requireAuth } from "../middleware/require-auth";
@@ -30,7 +30,6 @@ async function applyVote(
 
     if (!target || target.status === "deleted") throw new NotFoundError("Target not found");
     if (target.status === "removed") throw new ForbiddenError("Cannot vote on removed content");
-    if (target.author_id === userId) throw new ValidationError("Cannot vote on your own content");
 
     const prior = await tx.query.vote.findFirst({
       where: and(
