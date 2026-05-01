@@ -1,18 +1,34 @@
-import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import { pgTable, text, timestamp, boolean, index, check } from "drizzle-orm/pg-core";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    handle: text("handle").unique(),
+    bio: text("bio"),
+    role: text("role").default("user").notNull(),
+    avatarPath: text("avatar_path"),
+    bannedAt: timestamp("banned_at"),
+    bannedReason: text("banned_reason"),
+    bannedBy: text("banned_by"),
+    suspendedUntil: timestamp("suspended_until"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (t) => [
+    index("user_handle_idx").on(t.handle),
+    index("user_role_idx").on(t.role),
+    check("user_handle_format", sql`${t.handle} IS NULL OR ${t.handle} ~ '^[a-z0-9_]{3,20}$'`),
+  ],
+);
 
 export const session = pgTable(
   "session",
@@ -73,9 +89,15 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
-export const userRelations = relations(user, ({ many }) => ({
+export const userRelations = relations(user, ({ one, many }) => ({
   sessions: many(session),
   accounts: many(account),
+  bannedByUser: one(user, {
+    fields: [user.bannedBy],
+    references: [user.id],
+    relationName: "bannedByRelation",
+  }),
+  bannedUsers: many(user, { relationName: "bannedByRelation" }),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({

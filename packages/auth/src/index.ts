@@ -26,6 +26,18 @@ export function createAuth() {
         httpOnly: true,
       },
     },
+    user: {
+      additionalFields: {
+        handle:         { type: "string", required: false, input: false },
+        bio:            { type: "string", required: false, input: true  },
+        role:           { type: "string", required: false, input: false, defaultValue: "user" },
+        avatarPath:     { type: "string", required: false, input: false },
+        bannedAt:       { type: "date",   required: false, input: false },
+        bannedReason:   { type: "string", required: false, input: false },
+        bannedBy:       { type: "string", required: false, input: false },
+        suspendedUntil: { type: "date",   required: false, input: false },
+      },
+    },
     plugins: [],
   });
 }
