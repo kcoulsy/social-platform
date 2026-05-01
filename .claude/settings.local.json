@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E \"\\\\.ts$\")",
+      "Bash(xargs -I {} head -40 {})",
+      "Bash(bun add *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm rebuild *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm *)"
+    ]
+  }
+}

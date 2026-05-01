@@ -10,17 +10,24 @@
     "start": "bun run dist/index.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1040.0",
+    "@aws-sdk/lib-storage": "^3.1040.0",
     "@social-platform/auth": "workspace:*",
     "@social-platform/db": "workspace:*",
     "@social-platform/env": "workspace:*",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "hono": "^4.8.2",
+    "mime-types": "^3.0.2",
+    "nanoid": "^5.1.11",
+    "sharp": "^0.34.5",
+    "slugify": "^1.6.9",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@social-platform/config": "workspace:*",
     "@types/bun": "catalog:",
+    "@types/mime-types": "^3.0.1",
     "tsdown": "^0.21.9",
     "typescript": "catalog:"
   }

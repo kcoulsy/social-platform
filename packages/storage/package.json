@@ -1,0 +1,26 @@
+{
+  "name": "@social-platform/storage",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1040.0",
+    "@aws-sdk/lib-storage": "^3.1040.0",
+    "@social-platform/env": "workspace:*",
+    "mime-types": "^3.0.2"
+  },
+  "devDependencies": {
+    "@social-platform/config": "workspace:*",
+    "@types/mime-types": "^3.0.1",
+    "typescript": "catalog:"
+  }
+}

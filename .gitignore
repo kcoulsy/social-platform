@@ -49,3 +49,7 @@ coverage
 .cache
 tmp
 temp
+
+# Local file storage (dev)
+.storage/
+plans/
