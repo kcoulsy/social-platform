@@ -19,7 +19,7 @@ export interface FeedPost {
   mediaWidth: number | null;
   mediaHeight: number | null;
   mediaDurationMs: number | null;
-  niche: { id: string; slug: string; name: string; iconUrl: string | null };
+  niche: { id: string; slug: string; name: string; iconUrl: string | null; badgeHue?: number | null };
   author: {
     id: string;
     handle: string;
@@ -66,10 +66,33 @@ export interface Niche {
   iconUrl: string | null;
   bannerUrl: string | null;
   isNsfw: boolean;
+  badgeHue: number | null;
   memberCount: number;
   postCount: number;
   createdAt: string;
   viewerRole?: "owner" | "moderator" | "member" | null;
+}
+
+export interface NicheRule {
+  id: number;
+  position: number;
+  title: string;
+  body: string | null;
+}
+
+export interface NicheLink {
+  id: number;
+  position: number;
+  label: string;
+  url: string;
+}
+
+export interface NicheRelated {
+  id: string;
+  slug: string;
+  name: string;
+  memberCount: number;
+  badgeHue: number | null;
 }
 
 export interface UserProfile {

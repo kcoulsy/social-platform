@@ -21,4 +21,7 @@ export const qk = {
     ["admin-users", q, page] as const,
   adminNiches: (page: number) => ["admin-niches", page] as const,
   adminAudit: (page: number) => ["admin-audit", page] as const,
+  nicheRules: (slug: string) => ["niche-rules", slug] as const,
+  nicheLinks: (slug: string) => ["niche-links", slug] as const,
+  nicheRelated: (slug: string) => ["niche-related", slug] as const,
 };

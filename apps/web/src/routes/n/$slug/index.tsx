@@ -6,6 +6,7 @@ import { qk } from "@/lib/queries";
 import type { Niche } from "@/lib/types";
 import { FeedList } from "@/components/feed/FeedList";
 import { NicheHeader } from "@/components/niche/NicheHeader";
+import { NicheSidebar } from "@/components/niche/NicheSidebar";
 
 export const Route = createFileRoute("/n/$slug/")({
   component: NicheComponent,
@@ -37,7 +38,12 @@ function NicheComponent() {
   return (
     <div className="space-y-6">
       <NicheHeader niche={niche} />
-      <FeedList nicheSlug={slug} />
+      <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+        <FeedList nicheSlug={slug} />
+        <aside className="hidden lg:block">
+          <NicheSidebar niche={niche} />
+        </aside>
+      </div>
     </div>
   );
 }

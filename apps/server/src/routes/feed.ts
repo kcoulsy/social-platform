@@ -72,6 +72,7 @@ async function buildFeedQuery({
       nicheSlug: niche.slug,
       nicheName: niche.name,
       nicheIconPath: niche.iconPath,
+      nicheBadgeHue: niche.badgeHue,
       authorId: user.id,
       authorHandle: user.handle,
       authorName: user.name,
@@ -104,6 +105,7 @@ async function buildFeedQuery({
     niche: {
       id: r.nicheId, slug: r.nicheSlug, name: r.nicheName,
       iconUrl: r.nicheIconPath ? storage.urlFor(r.nicheIconPath) : null,
+      badgeHue: r.nicheBadgeHue,
     },
     author: {
       id: r.authorId, handle: r.authorHandle, name: r.authorName,

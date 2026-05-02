@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { qk } from "@/lib/queries";
 import { relativeTime } from "@/lib/format";
+import type { Niche } from "@/lib/types";
 import { SubNav } from "@/components/sub-nav";
 import { EmptyState } from "@/components/empty-state";
 import { ModHeader } from "./index";
@@ -31,6 +32,11 @@ function ModBansComponent() {
   const qc = useQueryClient();
   const [banHandle, setBanHandle] = useState("");
   const [banReason, setBanReason] = useState("");
+
+  const { data: niche } = useQuery({
+    queryKey: qk.niche(slug),
+    queryFn: () => api<Niche>(`/api/niches/${slug}`),
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: qk.modBans(slug, 1),
@@ -80,6 +86,9 @@ function ModBansComponent() {
           { to: "/mod/$slug", label: "Overview", params: { slug }, exact: true },
           { to: "/mod/$slug/queue", label: "Queue", params: { slug } },
           { to: "/mod/$slug/bans", label: "Bans", params: { slug } },
+          ...(niche?.viewerRole === "owner" || session?.user?.role === "admin"
+            ? [{ to: "/mod/$slug/settings" as const, label: "Settings", params: { slug } }]
+            : []),
         ]}
       />
 

@@ -3,7 +3,7 @@ import { Shield } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { authClient } from "@/lib/auth-client";
-import { hueFromSlug } from "@/lib/niche-color";
+import { nicheHue } from "@/lib/niche-color";
 import type { Niche } from "@/lib/types";
 import { JoinButton } from "./JoinButton";
 
@@ -19,7 +19,7 @@ export function NicheHeader({ niche }: Props) {
     niche.viewerRole === "member";
   const isMod = niche.viewerRole === "moderator" || niche.viewerRole === "owner";
 
-  const hue = hueFromSlug(niche.slug);
+  const hue = nicheHue(niche.slug, niche.badgeHue);
   const style = { "--niche-hue": hue } as CSSProperties & { "--niche-hue": number };
 
   return (

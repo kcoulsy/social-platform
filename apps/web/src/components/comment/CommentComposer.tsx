@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@social-platform/ui/components/button";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/queries";
+import { RichTextEditor } from "@/components/ui/RichTextEditor";
 
 interface Props {
   postId: string;
@@ -35,12 +36,12 @@ export function CommentComposer({ postId, parentCommentId, onDone, placeholder }
 
   return (
     <div className="space-y-2">
-      <textarea
+      <RichTextEditor
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={setBody}
         placeholder={placeholder ?? "What are your thoughts?"}
-        rows={3}
-        className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
+        maxLength={10000}
+        minRows={3}
       />
       <div className="flex items-center justify-end gap-2">
         {onDone && (

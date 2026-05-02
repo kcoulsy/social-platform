@@ -91,26 +91,52 @@ export const moderationRoutes = new Hono()
     return c.json({ ok: true });
   })
 
+  .get("/n/:slug/mod/bans", requireAuth, requireActiveUser, async (c) => {
+    const nicheRow = await loadNiche(c.req.param("slug"));
+    if (!await canModerateNiche(c.var.user, nicheRow.id)) throw new ForbiddenError();
+    const limit = Math.min(100, Math.max(1, Number(c.req.query("limit") ?? 50) | 0));
+    const page = Math.max(1, Number(c.req.query("page") ?? 1) | 0);
+    const bans = await db.query.nicheBan.findMany({
+      where: eq(nicheBan.nicheId, nicheRow.id),
+      with: { user: { columns: { id: true, handle: true, name: true } } },
+      orderBy: (t, { desc }) => [desc(t.createdAt)],
+      limit,
+      offset: (page - 1) * limit,
+    });
+    const items = bans.map((b) => ({
+      id: b.userId,
+      reason: b.reason,
+      expiresAt: b.expiresAt,
+      createdAt: b.createdAt,
+      user: b.user,
+    }));
+    return c.json({ items, total: items.length });
+  })
+
   .post("/n/:slug/mod/bans", requireAuth, requireActiveUser, async (c) => {
     const nicheRow = await loadNiche(c.req.param("slug"));
     if (!await canModerateNiche(c.var.user, nicheRow.id)) throw new ForbiddenError();
     const body = z.object({
-      userId: z.string().min(1),
+      handle: z.string().min(1).optional(),
+      userId: z.string().min(1).optional(),
       reason: z.string().max(500).optional(),
       expiresAt: z.coerce.date().optional(),
     }).parse(await c.req.json());
-    if (body.userId === c.var.user.id) throw new ValidationError("Cannot ban yourself");
-    const target = await db.query.user.findFirst({ where: eq(user.id, body.userId), columns: { id: true } });
+    if (!body.handle && !body.userId) throw new ValidationError("handle or userId required");
+    const target = body.userId
+      ? await db.query.user.findFirst({ where: eq(user.id, body.userId), columns: { id: true } })
+      : await db.query.user.findFirst({ where: eq(user.handle, body.handle!), columns: { id: true } });
     if (!target) throw new NotFoundError("User not found");
+    if (target.id === c.var.user.id) throw new ValidationError("Cannot ban yourself");
     await db.transaction(async (tx) => {
       await tx.insert(nicheBan).values({
-        nicheId: nicheRow.id, userId: body.userId, bannedById: c.var.user.id,
+        nicheId: nicheRow.id, userId: target.id, bannedById: c.var.user.id,
         reason: body.reason ?? null, expiresAt: body.expiresAt ?? null,
       }).onConflictDoUpdate({
         target: [nicheBan.nicheId, nicheBan.userId],
         set: { bannedById: c.var.user.id, reason: body.reason ?? null, expiresAt: body.expiresAt ?? null },
       });
-      await tx.insert(moderationAction).values({ id: newId(), actorId: c.var.user.id, targetType: "user", targetId: body.userId, action: "ban_niche", nicheId: nicheRow.id, reason: body.reason ?? null });
+      await tx.insert(moderationAction).values({ id: newId(), actorId: c.var.user.id, targetType: "user", targetId: target.id, action: "ban_niche", nicheId: nicheRow.id, reason: body.reason ?? null });
     });
     return c.json({ ok: true });
   })

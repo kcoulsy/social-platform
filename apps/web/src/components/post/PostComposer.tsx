@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@social-platform/ui/components/button";
 import { Input } from "@social-platform/ui/components/input";
 import { api } from "@/lib/api";
+import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { MediaUploader } from "./MediaUploader";
 
 type PostType = "text" | "image" | "video";
@@ -108,14 +109,24 @@ export function PostComposer({ nicheSlug }: Props) {
         <label className="text-[11px] uppercase tracking-wider text-muted-foreground">
           {tab === "text" ? "Body" : "Caption (optional)"}
         </label>
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder={tab === "text" ? "Markdown supported." : "Optional caption…"}
-          rows={tab === "text" ? 8 : 2}
-          maxLength={tab === "text" ? 40000 : 2000}
-          className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
-        />
+        {tab === "text" ? (
+          <RichTextEditor
+            value={body}
+            onChange={setBody}
+            placeholder="Markdown supported."
+            maxLength={40000}
+            minRows={8}
+          />
+        ) : (
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder="Optional caption…"
+            rows={2}
+            maxLength={2000}
+            className="w-full resize-y rounded-md bg-card/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 ring-1 ring-foreground/10 transition-colors focus:outline-none focus:ring-primary/40"
+          />
+        )}
       </div>
 
       <Button

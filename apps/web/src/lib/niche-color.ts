@@ -8,3 +8,7 @@ export function hueFromSlug(slug: string): number {
   }
   return hash % 360;
 }
+
+export function nicheHue(slug: string, badgeHue: number | null | undefined): number {
+  return badgeHue ?? hueFromSlug(slug);
+}

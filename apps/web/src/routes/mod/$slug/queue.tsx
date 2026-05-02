@@ -6,6 +6,7 @@ import { Button } from "@social-platform/ui/components/button";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { qk } from "@/lib/queries";
+import type { Niche } from "@/lib/types";
 import { relativeTime } from "@/lib/format";
 import { SubNav } from "@/components/sub-nav";
 import { EmptyState } from "@/components/empty-state";
@@ -29,6 +30,11 @@ function ModQueueComponent() {
   const { slug } = Route.useParams();
   const { data: session } = authClient.useSession();
   const qc = useQueryClient();
+
+  const { data: niche } = useQuery({
+    queryKey: qk.niche(slug),
+    queryFn: () => api<Niche>(`/api/niches/${slug}`),
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: qk.modQueue(slug, 1),
@@ -66,6 +72,9 @@ function ModQueueComponent() {
           { to: "/mod/$slug", label: "Overview", params: { slug }, exact: true },
           { to: "/mod/$slug/queue", label: "Queue", params: { slug } },
           { to: "/mod/$slug/bans", label: "Bans", params: { slug } },
+          ...(niche?.viewerRole === "owner" || session?.user?.role === "admin"
+            ? [{ to: "/mod/$slug/settings" as const, label: "Settings", params: { slug } }]
+            : []),
         ]}
       />
 

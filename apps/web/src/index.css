@@ -82,3 +82,45 @@ body::after {
 .animate-fade-in {
   animation: fade-in 0.3s ease-out both;
 }
+
+/* ====== TIPTAP EDITOR ====== */
+.ProseMirror {
+  outline: none;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: oklch(0.55 0 0 / 60%);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+.rte-content .ProseMirror {
+  min-height: inherit;
+}
+.ProseMirror h2 {
+  @apply text-base font-bold mt-3 mb-1;
+}
+.ProseMirror h3 {
+  @apply text-sm font-semibold mt-2.5 mb-1;
+}
+.ProseMirror ul {
+  @apply list-disc pl-5 my-1;
+}
+.ProseMirror ol {
+  @apply list-decimal pl-5 my-1;
+}
+.ProseMirror blockquote {
+  @apply border-l-2 border-foreground/20 pl-3 italic text-muted-foreground my-1.5;
+}
+.ProseMirror code {
+  @apply rounded bg-foreground/8 px-1 py-0.5 font-mono text-xs;
+}
+.ProseMirror pre {
+  @apply rounded-md bg-foreground/8 px-3 py-2 my-2 overflow-x-auto;
+}
+.ProseMirror pre code {
+  @apply bg-transparent p-0;
+}
+.ProseMirror a {
+  @apply text-primary underline underline-offset-2;
+}

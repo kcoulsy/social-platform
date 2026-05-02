@@ -8,12 +8,12 @@ import { formatDuration, relativeTime } from "@/lib/format";
 import { qk } from "@/lib/queries";
 import type { Niche } from "@/lib/types";
 import { NicheBadge } from "@/components/niche/NicheBadge";
+import { NicheSidebar } from "@/components/niche/NicheSidebar";
 import { VoteButtons } from "@/components/post/VoteButtons";
 import { MarkdownBody } from "@/components/post/PostBody";
 import { CommentComposer } from "@/components/comment/CommentComposer";
 import { CommentThread } from "@/components/comment/CommentThread";
 import { ModActionMenu } from "@/components/mod/ModActionMenu";
-import { hueFromSlug } from "@/lib/niche-color";
 
 export const Route = createFileRoute("/n/$slug/comments/$postId/$postSlug")({
   component: PostDetailComponent,
@@ -97,7 +97,7 @@ function PostDetailComponent() {
             <div className="min-w-0 flex-1">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
-                  <NicheBadge slug={post.niche.slug} name={post.niche.name} />
+                  <NicheBadge slug={post.niche.slug} name={post.niche.name} badgeHue={niche?.badgeHue} />
                   <Link
                     to="/u/$handle"
                     params={{ handle: post.author.handle }}
@@ -222,53 +222,8 @@ function PostDetailComponent() {
       </div>
 
       <aside className="hidden lg:block">
-        {niche && <NicheSidebarCard niche={niche} />}
+        {niche && <NicheSidebar niche={niche} />}
       </aside>
-    </div>
-  );
-}
-
-function NicheSidebarCard({ niche }: { niche: Niche }) {
-  const hue = hueFromSlug(niche.slug);
-  return (
-    <div className="sticky top-20 overflow-hidden rounded-lg bg-card/30 ring-1 ring-foreground/5">
-      <div
-        className="h-16"
-        style={{
-          background: `linear-gradient(135deg, oklch(0.22 0.06 ${hue}) 0%, oklch(0.13 0.02 ${hue}) 60%, oklch(0.105 0 0) 100%)`,
-        }}
-      />
-      <div className="px-4 py-4">
-        <Link
-          to="/n/$slug"
-          params={{ slug: niche.slug }}
-          className="text-base font-semibold text-foreground hover:text-primary"
-        >
-          {niche.name}
-        </Link>
-        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-          n/{niche.slug}
-        </p>
-        {niche.description && (
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            {niche.description}
-          </p>
-        )}
-        <div className="mt-4 flex justify-between border-t border-border/40 pt-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-          <div>
-            <p className="text-lg font-semibold tabular-nums text-foreground">
-              {niche.memberCount.toLocaleString()}
-            </p>
-            <p>members</p>
-          </div>
-          <div className="text-right">
-            <p className="text-lg font-semibold tabular-nums text-foreground">
-              {niche.postCount.toLocaleString()}
-            </p>
-            <p>posts</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

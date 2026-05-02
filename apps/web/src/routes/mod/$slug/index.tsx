@@ -51,6 +51,9 @@ function ModDashboardComponent() {
           { to: "/mod/$slug", label: "Overview", params: { slug }, exact: true },
           { to: "/mod/$slug/queue", label: "Queue", params: { slug } },
           { to: "/mod/$slug/bans", label: "Bans", params: { slug } },
+          ...(niche?.viewerRole === "owner" || session?.user?.role === "admin"
+            ? [{ to: "/mod/$slug/settings" as const, label: "Settings", params: { slug } }]
+            : []),
         ]}
       />
 

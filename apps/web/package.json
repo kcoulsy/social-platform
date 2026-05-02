@@ -16,6 +16,11 @@
     "@tanstack/react-query": "^5.99.0",
     "@tanstack/react-router": "^1.168.22",
     "@tanstack/react-start": "^1.167.41",
+    "@tiptap/extension-link": "^3.22.5",
+    "@tiptap/extension-placeholder": "^3.22.5",
+    "@tiptap/pm": "^3.22.5",
+    "@tiptap/react": "^3.22.5",
+    "@tiptap/starter-kit": "^3.22.5",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "isomorphic-dompurify": "^3.11.0",
@@ -26,6 +31,7 @@
     "react-dom": "^19.2.5",
     "sonner": "^2.0.7",
     "tailwindcss": "^4.2.2",
+    "tiptap-markdown": "^0.9.0",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -10,6 +10,7 @@ import {
   check,
   unique,
   primaryKey,
+  serial,
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
@@ -27,6 +28,7 @@ export const niche = pgTable(
       .notNull()
       .references(() => user.id),
     isNsfw: boolean("is_nsfw").default(false).notNull(),
+    badgeHue: integer("badge_hue"),
     postCount: integer("post_count").default(0).notNull(),
     memberCount: integer("member_count").default(0).notNull(),
     deletedAt: timestamp("deleted_at"),
@@ -259,6 +261,54 @@ export const report = pgTable(
 
 // Relations
 
+export const nicheRule = pgTable(
+  "niche_rule",
+  {
+    id: serial("id").primaryKey(),
+    nicheId: text("niche_id")
+      .notNull()
+      .references(() => niche.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    title: text("title").notNull(),
+    body: text("body"),
+  },
+  (t) => [
+    index("niche_rule_niche_pos_idx").on(t.nicheId, t.position),
+  ],
+);
+
+export const nicheLink = pgTable(
+  "niche_link",
+  {
+    id: serial("id").primaryKey(),
+    nicheId: text("niche_id")
+      .notNull()
+      .references(() => niche.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    label: text("label").notNull(),
+    url: text("url").notNull(),
+  },
+  (t) => [
+    index("niche_link_niche_pos_idx").on(t.nicheId, t.position),
+  ],
+);
+
+export const nicheRelated = pgTable(
+  "niche_related",
+  {
+    nicheId: text("niche_id")
+      .notNull()
+      .references(() => niche.id, { onDelete: "cascade" }),
+    relatedNicheId: text("related_niche_id")
+      .notNull()
+      .references(() => niche.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.nicheId, t.relatedNicheId] }),
+    index("niche_related_niche_idx").on(t.nicheId),
+  ],
+);
+
 export const nicheRelations = relations(niche, ({ one, many }) => ({
   createdBy: one(user, {
     fields: [niche.createdById],
@@ -267,8 +317,32 @@ export const nicheRelations = relations(niche, ({ one, many }) => ({
   members: many(nicheMember),
   bans: many(nicheBan),
   posts: many(post),
+  rules: many(nicheRule),
+  links: many(nicheLink),
+  related: many(nicheRelated),
   moderationActions: many(moderationAction),
   reports: many(report),
+}));
+
+export const nicheRuleRelations = relations(nicheRule, ({ one }) => ({
+  niche: one(niche, { fields: [nicheRule.nicheId], references: [niche.id] }),
+}));
+
+export const nicheLinkRelations = relations(nicheLink, ({ one }) => ({
+  niche: one(niche, { fields: [nicheLink.nicheId], references: [niche.id] }),
+}));
+
+export const nicheRelatedRelations = relations(nicheRelated, ({ one }) => ({
+  niche: one(niche, {
+    fields: [nicheRelated.nicheId],
+    references: [niche.id],
+    relationName: "nicheRelatedFrom",
+  }),
+  relatedNiche: one(niche, {
+    fields: [nicheRelated.relatedNicheId],
+    references: [niche.id],
+    relationName: "nicheRelatedTo",
+  }),
 }));
 
 export const nicheMemberRelations = relations(nicheMember, ({ one }) => ({

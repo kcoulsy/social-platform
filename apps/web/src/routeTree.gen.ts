@@ -23,6 +23,7 @@ import { Route as UHandleIndexRouteImport } from './routes/u/$handle/index'
 import { Route as NSlugIndexRouteImport } from './routes/n/$slug/index'
 import { Route as ModSlugIndexRouteImport } from './routes/mod/$slug/index'
 import { Route as NSlugSubmitRouteImport } from './routes/n/$slug/submit'
+import { Route as ModSlugSettingsRouteImport } from './routes/mod/$slug/settings'
 import { Route as ModSlugQueueRouteImport } from './routes/mod/$slug/queue'
 import { Route as ModSlugBansRouteImport } from './routes/mod/$slug/bans'
 import { Route as NSlugCommentsPostIdPostSlugRouteImport } from './routes/n/$slug/comments.$postId.$postSlug'
@@ -97,6 +98,11 @@ const NSlugSubmitRoute = NSlugSubmitRouteImport.update({
   path: '/n/$slug/submit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModSlugSettingsRoute = ModSlugSettingsRouteImport.update({
+  id: '/mod/$slug/settings',
+  path: '/mod/$slug/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModSlugQueueRoute = ModSlugQueueRouteImport.update({
   id: '/mod/$slug/queue',
   path: '/mod/$slug/queue',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/mod/$slug/bans': typeof ModSlugBansRoute
   '/mod/$slug/queue': typeof ModSlugQueueRoute
+  '/mod/$slug/settings': typeof ModSlugSettingsRoute
   '/n/$slug/submit': typeof NSlugSubmitRoute
   '/mod/$slug/': typeof ModSlugIndexRoute
   '/n/$slug/': typeof NSlugIndexRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/mod/$slug/bans': typeof ModSlugBansRoute
   '/mod/$slug/queue': typeof ModSlugQueueRoute
+  '/mod/$slug/settings': typeof ModSlugSettingsRoute
   '/n/$slug/submit': typeof NSlugSubmitRoute
   '/mod/$slug': typeof ModSlugIndexRoute
   '/n/$slug': typeof NSlugIndexRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/mod/$slug/bans': typeof ModSlugBansRoute
   '/mod/$slug/queue': typeof ModSlugQueueRoute
+  '/mod/$slug/settings': typeof ModSlugSettingsRoute
   '/n/$slug/submit': typeof NSlugSubmitRoute
   '/mod/$slug/': typeof ModSlugIndexRoute
   '/n/$slug/': typeof NSlugIndexRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/mod/$slug/bans'
     | '/mod/$slug/queue'
+    | '/mod/$slug/settings'
     | '/n/$slug/submit'
     | '/mod/$slug/'
     | '/n/$slug/'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/mod/$slug/bans'
     | '/mod/$slug/queue'
+    | '/mod/$slug/settings'
     | '/n/$slug/submit'
     | '/mod/$slug'
     | '/n/$slug'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/mod/$slug/bans'
     | '/mod/$slug/queue'
+    | '/mod/$slug/settings'
     | '/n/$slug/submit'
     | '/mod/$slug/'
     | '/n/$slug/'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   ModSlugBansRoute: typeof ModSlugBansRoute
   ModSlugQueueRoute: typeof ModSlugQueueRoute
+  ModSlugSettingsRoute: typeof ModSlugSettingsRoute
   NSlugSubmitRoute: typeof NSlugSubmitRoute
   ModSlugIndexRoute: typeof ModSlugIndexRoute
   NSlugIndexRoute: typeof NSlugIndexRoute
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NSlugSubmitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mod/$slug/settings': {
+      id: '/mod/$slug/settings'
+      path: '/mod/$slug/settings'
+      fullPath: '/mod/$slug/settings'
+      preLoaderRoute: typeof ModSlugSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mod/$slug/queue': {
       id: '/mod/$slug/queue'
       path: '/mod/$slug/queue'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   ModSlugBansRoute: ModSlugBansRoute,
   ModSlugQueueRoute: ModSlugQueueRoute,
+  ModSlugSettingsRoute: ModSlugSettingsRoute,
   NSlugSubmitRoute: NSlugSubmitRoute,
   ModSlugIndexRoute: ModSlugIndexRoute,
   NSlugIndexRoute: NSlugIndexRoute,

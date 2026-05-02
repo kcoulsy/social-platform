@@ -1,0 +1,1 @@
+ALTER TABLE "niche" ADD COLUMN "badge_hue" integer;

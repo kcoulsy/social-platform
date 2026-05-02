@@ -1,15 +1,16 @@
 import { Link } from "@tanstack/react-router";
 
-import { hueFromSlug } from "@/lib/niche-color";
+import { nicheHue } from "@/lib/niche-color";
 
 interface Props {
   slug: string;
   name: string;
   iconUrl?: string | null;
+  badgeHue?: number | null;
 }
 
-export function NicheBadge({ slug, name }: Props) {
-  const hue = hueFromSlug(slug);
+export function NicheBadge({ slug, name, badgeHue }: Props) {
+  const hue = nicheHue(slug, badgeHue);
   return (
     <Link
       to="/n/$slug"

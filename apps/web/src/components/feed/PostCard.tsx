@@ -36,7 +36,7 @@ function PostCardList({ post }: { post: FeedPost }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-          <NicheBadge slug={post.niche.slug} name={post.niche.name} />
+          <NicheBadge slug={post.niche.slug} name={post.niche.name} badgeHue={post.niche.badgeHue} />
           <Link
             to="/u/$handle"
             params={{ handle: post.author.handle }}
@@ -127,7 +127,7 @@ function PostCardLarge({ post }: { post: FeedPost }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-          <NicheBadge slug={post.niche.slug} name={post.niche.name} />
+          <NicheBadge slug={post.niche.slug} name={post.niche.name} badgeHue={post.niche.badgeHue} />
           <Link
             to="/u/$handle"
             params={{ handle: post.author.handle }}

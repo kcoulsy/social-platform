@@ -17,7 +17,7 @@ export function JoinButton({ slug, isMember }: Props) {
 
   const mut = useMutation({
     mutationFn: () =>
-      api(`/api/niches/${slug}/${isMember ? "leave" : "join"}`, { method: "POST" }),
+      api(`/api/niches/${slug}/${isMember ? "leave" : "join"}`, { method: isMember ? "DELETE" : "POST" }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.niche(slug) });
       qc.invalidateQueries({ queryKey: qk.myNiches() });

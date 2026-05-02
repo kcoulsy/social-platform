@@ -1,6 +1,6 @@
 import { db } from "@social-platform/db";
-import { niche, nicheBan, nicheMember } from "@social-platform/db/schema";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { niche, nicheBan, nicheMember, nicheRule, nicheLink, nicheRelated } from "@social-platform/db/schema";
+import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { getSessionUser } from "../lib/auth-helpers";
@@ -128,6 +128,7 @@ const updateSchema = z.object({
   name: z.string().min(3).max(50).optional(),
   description: z.string().max(500).nullable().optional(),
   isNsfw: z.boolean().optional(),
+  badgeHue: z.number().int().min(0).max(359).nullable().optional(),
 });
 
 app.patch("/:slug", requireAuth, requireActiveUser, async (c) => {
@@ -152,14 +153,17 @@ app.patch("/:slug", requireAuth, requireActiveUser, async (c) => {
   return c.json(updated[0]);
 });
 
-// ── Delete niche (admin only, soft delete) ────────────────────────────────────
+// ── Delete niche (owner or site admin, soft delete) ───────────────────────────
 app.delete("/:slug", requireAuth, requireActiveUser, async (c) => {
   const user = c.get("user");
-  if (!isSiteAdmin(user)) throw new ForbiddenError();
-
   const slug = c.req.param("slug");
+
   const row = await db.query.niche.findFirst({ where: eq(niche.slug, slug) });
   if (!row) throw new NotFoundError("Niche not found");
+
+  if (!isSiteAdmin(user) && !(await canAdministerNiche(user, row.id))) {
+    throw new ForbiddenError();
+  }
 
   await db.update(niche).set({ deletedAt: new Date() }).where(eq(niche.id, row.id));
   return c.json({ deleted: true });
@@ -415,6 +419,188 @@ app.delete("/:slug/bans/:userId", requireAuth, requireActiveUser, async (c) => {
     .where(and(eq(nicheBan.nicheId, row.id), eq(nicheBan.userId, targetUserId)));
 
   return c.json({ unbanned: true });
+});
+
+// ── Rules ──────────────────────────���───────────────────────────────��──────────
+app.get("/:slug/rules", async (c) => {
+  const slug = c.req.param("slug");
+  const row = await db.query.niche.findFirst({
+    where: and(eq(niche.slug, slug), sql`${niche.deletedAt} is null`),
+    columns: { id: true },
+  });
+  if (!row) throw new NotFoundError("Niche not found");
+
+  const rules = await db
+    .select({ id: nicheRule.id, position: nicheRule.position, title: nicheRule.title, body: nicheRule.body })
+    .from(nicheRule)
+    .where(eq(nicheRule.nicheId, row.id))
+    .orderBy(asc(nicheRule.position));
+
+  return c.json(rules);
+});
+
+const rulesSchema = z.array(
+  z.object({
+    title: z.string().min(1).max(100),
+    body: z.string().max(500).nullable().optional(),
+  }),
+).max(20);
+
+app.put("/:slug/rules", requireAuth, requireActiveUser, async (c) => {
+  const slug = c.req.param("slug");
+  const user = c.get("user");
+
+  const row = await db.query.niche.findFirst({
+    where: and(eq(niche.slug, slug), sql`${niche.deletedAt} is null`),
+    columns: { id: true },
+  });
+  if (!row) throw new NotFoundError("Niche not found");
+  if (!(await canAdministerNiche(user, row.id))) throw new ForbiddenError();
+
+  const items = rulesSchema.parse(await c.req.json());
+
+  await db.transaction(async (tx) => {
+    await tx.delete(nicheRule).where(eq(nicheRule.nicheId, row.id));
+    if (items.length) {
+      await tx.insert(nicheRule).values(
+        items.map((item, i) => ({
+          nicheId: row.id,
+          position: i,
+          title: item.title,
+          body: item.body ?? null,
+        })),
+      );
+    }
+  });
+
+  const saved = await db
+    .select({ id: nicheRule.id, position: nicheRule.position, title: nicheRule.title, body: nicheRule.body })
+    .from(nicheRule)
+    .where(eq(nicheRule.nicheId, row.id))
+    .orderBy(asc(nicheRule.position));
+
+  return c.json(saved);
+});
+
+// ── Links ────────────────────────────────────────────���────────────────────────
+app.get("/:slug/links", async (c) => {
+  const slug = c.req.param("slug");
+  const row = await db.query.niche.findFirst({
+    where: and(eq(niche.slug, slug), sql`${niche.deletedAt} is null`),
+    columns: { id: true },
+  });
+  if (!row) throw new NotFoundError("Niche not found");
+
+  const links = await db
+    .select({ id: nicheLink.id, position: nicheLink.position, label: nicheLink.label, url: nicheLink.url })
+    .from(nicheLink)
+    .where(eq(nicheLink.nicheId, row.id))
+    .orderBy(asc(nicheLink.position));
+
+  return c.json(links);
+});
+
+const linksSchema = z.array(
+  z.object({
+    label: z.string().min(1).max(100),
+    url: z.string().url().max(2048),
+  }),
+).max(20);
+
+app.put("/:slug/links", requireAuth, requireActiveUser, async (c) => {
+  const slug = c.req.param("slug");
+  const user = c.get("user");
+
+  const row = await db.query.niche.findFirst({
+    where: and(eq(niche.slug, slug), sql`${niche.deletedAt} is null`),
+    columns: { id: true },
+  });
+  if (!row) throw new NotFoundError("Niche not found");
+  if (!(await canAdministerNiche(user, row.id))) throw new ForbiddenError();
+
+  const items = linksSchema.parse(await c.req.json());
+
+  await db.transaction(async (tx) => {
+    await tx.delete(nicheLink).where(eq(nicheLink.nicheId, row.id));
+    if (items.length) {
+      await tx.insert(nicheLink).values(
+        items.map((item, i) => ({
+          nicheId: row.id,
+          position: i,
+          label: item.label,
+          url: item.url,
+        })),
+      );
+    }
+  });
+
+  const saved = await db
+    .select({ id: nicheLink.id, position: nicheLink.position, label: nicheLink.label, url: nicheLink.url })
+    .from(nicheLink)
+    .where(eq(nicheLink.nicheId, row.id))
+    .orderBy(asc(nicheLink.position));
+
+  return c.json(saved);
+});
+
+// ── Related niches ──────────────────────────────────────────────────��──────────
+app.get("/:slug/related", async (c) => {
+  const slug = c.req.param("slug");
+  const row = await db.query.niche.findFirst({
+    where: and(eq(niche.slug, slug), sql`${niche.deletedAt} is null`),
+    columns: { id: true },
+  });
+  if (!row) throw new NotFoundError("Niche not found");
+
+  const related = await db
+    .select({
+      id: niche.id,
+      slug: niche.slug,
+      name: niche.name,
+      memberCount: niche.memberCount,
+      badgeHue: niche.badgeHue,
+    })
+    .from(nicheRelated)
+    .innerJoin(niche, and(eq(niche.id, nicheRelated.relatedNicheId), sql`${niche.deletedAt} is null`))
+    .where(eq(nicheRelated.nicheId, row.id));
+
+  return c.json(related);
+});
+
+const relatedSchema = z.array(z.string()).max(10);
+
+app.put("/:slug/related", requireAuth, requireActiveUser, async (c) => {
+  const slug = c.req.param("slug");
+  const user = c.get("user");
+
+  const row = await db.query.niche.findFirst({
+    where: and(eq(niche.slug, slug), sql`${niche.deletedAt} is null`),
+    columns: { id: true },
+  });
+  if (!row) throw new NotFoundError("Niche not found");
+  if (!(await canAdministerNiche(user, row.id))) throw new ForbiddenError();
+
+  const slugs = relatedSchema.parse(await c.req.json());
+
+  const resolvedTargets: Array<{ id: string; slug: string; name: string; memberCount: number; badgeHue: number | null }> = [];
+  for (const s of slugs) {
+    const found = await db.query.niche.findFirst({
+      where: and(eq(niche.slug, s), sql`${niche.deletedAt} is null`),
+      columns: { id: true, slug: true, name: true, memberCount: true, badgeHue: true },
+    });
+    if (found && found.id !== row.id) resolvedTargets.push(found);
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.delete(nicheRelated).where(eq(nicheRelated.nicheId, row.id));
+    if (resolvedTargets.length) {
+      await tx.insert(nicheRelated).values(
+        resolvedTargets.map((t) => ({ nicheId: row.id, relatedNicheId: t.id })),
+      );
+    }
+  });
+
+  return c.json(resolvedTargets);
 });
 
 export { app as nicheRoutes };
